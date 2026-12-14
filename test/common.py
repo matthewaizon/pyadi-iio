@@ -47,9 +47,10 @@ def pytest_collection_modifyitems(config, items):
             item.add_marker(pytest.mark.production_test)
     for item in items:
         if "iio_hardware" in item.keywords:
-            hardware_list = item.keywords["iio_hardware"].args[0]
+            hw = item.keywords["iio_hardware"].args[0]
+            hardware_list = hw if isinstance(hw, list) else [hw]
             for key in test_map_keys:
-                if key in hardware_list:
+                if any(key in h for h in hardware_list) or key in item.originalname:
                     for marker in test_map[key]:
                         item.add_marker(marker.replace("-", "_"))
                     break
